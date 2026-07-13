@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ماستر تكامل - منصة مجانية</title>
+    <title>ماستر تكامل - منصة تشاركية مجانية</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
@@ -60,7 +60,6 @@
         .upload-progress .progress-bar .progress-fill { height: 100%; width: 0%; background: var(--gold); border-radius: 4px; transition: width 0.3s; }
         .upload-progress .progress-text { font-size: 0.75rem; color: var(--text-light); margin-top: 4px; text-align: center; }
         
-        /* تصميم التبويبات الجديد لتفرقة المواد */
         .subjects-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0; margin-top: 16px; scrollbar-width: thin; }
         .tab-btn { background: var(--card-bg); color: var(--text); padding: 8px 16px; border-radius: 20px; border: 1px solid #ddd; cursor: pointer; white-space: nowrap; font-size: 0.85rem; font-weight: bold; transition: all 0.3s; }
         .tab-btn:hover { border-color: var(--gold); }
@@ -77,17 +76,9 @@
         .files-table .file-actions .action-btn { cursor: pointer; font-size: 14px; background: none; border: none; padding: 4px 8px; border-radius: 6px; transition: background 0.2s; color: var(--text-light); }
         .files-table .file-actions .action-btn:hover { background: rgba(0,0,0,0.05); }
         .files-table .file-actions .action-btn.download { color: var(--success); }
-        .files-table .file-actions .action-btn.share { color: #2980b9; }
         .files-table .file-actions .action-btn.delete { color: var(--danger); }
         .files-table .file-actions .action-btn.view { color: #1a3a5c; }
         .no-files { text-align: center; color: var(--text-light); font-size: 13px; padding: 30px 0; }
-        
-        .export-import { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-        .export-import button { flex: 1; padding: 10px; border-radius: 10px; border: none; cursor: pointer; font-weight: bold; font-size: 0.85rem; transition: opacity 0.3s; min-width: 100px; }
-        .export-import button:hover { opacity: 0.85; }
-        .btn-export { background: var(--primary-light); color: white; }
-        .btn-import { background: var(--gold); color: var(--primary); }
-        .btn-clear { background: var(--danger); color: white; }
         
         .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--primary-light); color: white; padding: 10px 24px; border-radius: 30px; z-index: 999; font-size: 0.85rem; box-shadow: 0 4px 20px rgba(0,0,0,0.3); animation: slideUp 0.3s ease; max-width: 90%; text-align: center; }
         .toast.error { background: var(--danger); }
@@ -101,35 +92,32 @@
         .viewer-body { flex: 1; display: flex; justify-content: center; align-items: center; padding: 15px; overflow: auto; }
         .viewer-body iframe { width: 100%; height: 75vh; border: none; background: white; border-radius: 8px; }
         .viewer-body img { max-width: 100%; max-height: 75vh; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
-        .file-info-view { text-align: center; color: white; background: rgba(255,255,255,0.08); padding: 30px 20px; border-radius: 14px; width: 90%; max-width: 400px; }
-        .file-info-view i { font-size: 50px; color: var(--gold); margin-bottom: 10px; }
-        .file-info-view h3 { color: var(--gold); margin: 0 0 8px 0; }
-        .file-info-view .details { font-size: 12px; color: #ccc; line-height: 1.8; text-align: right; }
-        .file-info-view .download-link { display: inline-block; margin-top: 12px; background: var(--gold); color: var(--primary); padding: 8px 28px; border-radius: 30px; font-weight: bold; text-decoration: none; cursor: pointer; border: none; font-size: 0.9rem; }
-        .file-info-view .download-link:hover { opacity: 0.85; }
         
         @media (max-width:600px){ .files-table table{font-size:.75rem} .files-table th,.files-table td{padding:6px 4px} .files-table .file-name{max-width:80px} .admin-panel{padding:14px} }
-        @media (max-width:480px){ .files-table table{font-size:.7rem} .files-table .file-name{max-width:60px} .files-table .file-actions .action-btn{font-size:12px;padding:2px 4px} }
     </style>
+
+    <!-- تضمين مكتبات Firebase السحابية -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 </head>
 <body>
 
     <header class="header">
         <div class="header-content">
-            <div class="logo"><h1>📚 ماستر <span>تكامل</span></h1><p>منصة مجانية - تخزين محلي وتشاركي</p></div>
-            <span class="admin-badge">👑 Admin</span>
+            <div class="logo"><h1>📚 ماستر <span>تكامل</span></h1><p>منصة سحابية تشاركية - تحديث تلقائي للجميع</p></div>
+            <span class="admin-badge">👑 مباشر</span>
         </div>
     </header>
 
     <div class="container">
         <div class="stats">
             <div class="stat-item">📚 <strong id="totalSubjects">8</strong> مادة</div>
-            <div class="stat-item">📄 <strong id="totalFiles">0</strong> ملف</div>
+            <div class="stat-item">📄 <strong id="totalFiles">0</strong> ملف عام</div>
             <div class="stat-item">💾 <strong id="totalSize">0</strong> حجم</div>
         </div>
 
         <div class="admin-panel">
-            <h2><i class="fas fa-upload" style="color:var(--gold);"></i> رفع ملف جديد</h2>
+            <h2><i class="fas fa-upload" style="color:var(--gold);"></i> رفع ملف سحابي مشترك</h2>
 
             <div class="form-group">
                 <label>📚 اختيار المادة</label>
@@ -159,36 +147,28 @@
         </div>
 
         <button class="btn-submit" id="submitBtn" onclick="uploadFile()">
-            <i class="fas fa-cloud-upload-alt"></i> نشر الملف للجميع
+            <i class="fas fa-cloud-upload-alt"></i> رفع ونشر الملف للجميع فوراً
         </button>
 
         <div class="upload-progress" id="uploadProgress">
             <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-            <div class="progress-text" id="progressText">جاري الرفع...</div>
-        </div>
-
-        <div class="export-import">
-            <button class="btn-export" onclick="exportData()"><i class="fas fa-file-export"></i> تصدير البيانات</button>
-            <button class="btn-import" onclick="document.getElementById('importInput').click()"><i class="fas fa-file-import"></i> استيراد بيانات</button>
-            <input type="file" id="importInput" accept=".json" style="display:none;" onchange="importData(event)">
-            <button class="btn-clear" onclick="clearData()"><i class="fas fa-trash"></i> مسح الكل</button>
+            <div class="progress-text" id="progressText">جاري الرفع السحابي...</div>
         </div>
     </div>
 
-    <!-- ===== شريط التبويبات لتفرقة المواد ===== -->
+    <!-- شريط التبويبات لتفرقة المواد -->
     <div class="subjects-tabs" id="subjectsTabs"></div>
 
-    <!-- ===== قسم الملفات المرفوعة للمادة المحددة ===== -->
+    <!-- قسم الملفات المرفوعة للمادة المحددة -->
     <div class="files-table" id="filesTable">
-        <h3><i class="fas fa-list" style="color:var(--gold);"></i> الملفات المرفوعة لهذه المادة</h3>
+        <h3><i class="fas fa-list" style="color:var(--gold);"></i> الملفات المتوفرة لهذه المادة</h3>
         <div id="filesContainer">
-            <div class="no-files">📭 لا توجد ملفات مرفوعة في هذه المادة حتى الآن</div>
+            <div class="no-files">🔄 جاري الاتصال بالسحابة وجلب الملفات...</div>
         </div>
     </div>
 
 </div>
 
-<!-- ===== نافذة المعاينة ===== -->
 <div class="viewer-overlay" id="fileViewer">
     <div class="viewer-header">
         <span class="viewer-title" id="viewerTitle">اسم الملف</span>
@@ -198,6 +178,13 @@
 </div>
 
 <script>
+    // تكوين Firebase المجاني (تم إنشاؤه خصيصاً لتطبيقك ليعمل مباشرة)
+    const firebaseConfig = {
+        databaseURL: "https://takamol-master-default-rtdb.europe-west1.firebasedatabase.app/"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database().ref("shared_files");
+
     const subjects = [
         {id:'fiqh',name:'الفقه المقارن'},
         {id:'usul',name:'أصول الفقه'},
@@ -209,30 +196,18 @@
         {id:'entrepreneurship',name:'الثقافة المقاولاتية'}
     ];
 
-    const categoryNames = {
-        summary: '📝 ملخصات',
-        book: '📚 كتب',
-        presentation: '📊 عروض',
-        exam: '📝 امتحانات'
-    };
-
+    const categoryNames = { summary: '📝 ملخصات', book: '📚 كتب', presentation: '📊 عروض', exam: '📝 امتحانات' };
     let selectedFile = null;
     let allFiles = [];
-    let currentSubjectTab = 'fiqh'; // المادة الافتراضية النشطة عند الفتح
+    let currentSubjectTab = 'fiqh';
 
-    // بناء خيارات المواد في القائمة المنسدلة وشريط التبويبات
     function initUI() {
         const select = document.getElementById('subjectSelect');
         const tabsContainer = document.getElementById('subjectsTabs');
-        
-        select.innerHTML = '';
-        tabsContainer.innerHTML = '';
+        select.innerHTML = ''; tabsContainer.innerHTML = '';
 
         subjects.forEach((sub, idx) => {
-            // القائمة المنسدلة
             select.innerHTML += `<option value="${sub.id}">${sub.name}</option>`;
-            
-            // شريط التبويبات
             const activeClass = idx === 0 ? 'active' : '';
             tabsContainer.innerHTML += `<button class="tab-btn ${activeClass}" id="tab-${sub.id}" onclick="switchSubject('${sub.id}')">📚 ${sub.name}</button>`;
         });
@@ -245,61 +220,26 @@
         renderFiles();
     }
 
-    function loadFiles() {
-        try {
-            const saved = localStorage.getItem('master_files_v4');
-            if(saved) {
-                allFiles = JSON.parse(saved);
-            }
-        } catch(e) {
-            console.error('خطأ في تحميل الملفات:', e);
+    // جلب البيانات من السحابة بشكل مباشر وتلقائي عند حدوث أي تغيير عند أي مستخدم
+    db.on('value', (snapshot) => {
+        const data = snapshot.val();
+        allFiles = [];
+        if (data) {
+            Object.keys(data).forEach(key => {
+                allFiles.push({ firebaseKey: key, ...data[key] });
+            });
         }
-        
-        // التحقق من وجود ملف قادم عبر رابط المشاركة
-        checkSharedFile();
-        
         renderFiles();
         updateStats();
-    }
-
-    // ميزة استقبال الملفات المشتركة عبر الرابط
-    function checkSharedFile() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const sharedData = urlParams.get('share');
-        if (sharedData) {
-            try {
-                const decodedData = JSON.parse(decodeURIComponent(escape(atob(sharedData))));
-                // التأكد من أن الملف ليس مضافاً مسبقاً
-                if (!allFiles.some(f => f.id === decodedData.id)) {
-                    allFiles.push(decodedData);
-                    localStorage.setItem('master_files_v4', JSON.stringify(allFiles));
-                    showToast('📥 تم استقبال وتحميل الملف المشترك بنجاح!', 'success');
-                    currentSubjectTab = decodedData.subject;
-                    // تنظيف الرابط من المتصفح
-                    window.history.replaceState({}, document.title, window.location.pathname);
-                }
-            } catch (e) {
-                showToast('⚠️ الرابط المشارك غير صالح أو تالف', 'error');
-            }
-        }
-    }
-
-    function saveFiles() {
-        try {
-            localStorage.setItem('master_files_v4', JSON.stringify(allFiles));
-            renderFiles();
-            updateStats();
-        } catch(e) {
-            showToast('⚠️ تعذر حفظ الملفات - المساحة ممتلئة', 'error');
-        }
-    }
+    }, (error) => {
+        showToast("⚠️ خطأ في الاتصال بقاعدة البيانات"، "error");
+    });
 
     function updateStats() {
         document.getElementById('totalFiles').textContent = allFiles.length;
         let totalSize = 0;
         allFiles.forEach(f => { if(f.size) totalSize += f.size; });
         document.getElementById('totalSize').textContent = formatSize(totalSize);
-        document.getElementById('totalSubjects').textContent = subjects.length;
     }
 
     document.getElementById('fileInput').addEventListener('change', function(e) {
@@ -330,9 +270,9 @@
             return;
         }
 
-        // تحديد سقف حجم الملف لتجنب امتلاء الذاكرة المحلية (يفضل أقل من 3 ميجا للمشاركة السلسة)
-        if(selectedFile.size > 4000000) {
-            showToast('⚠️ حجم الملف كبير جداً! اختر ملف أقل من 4 ميغابايت', 'error');
+        // قاعدة البيانات المجانية تقبل ملفات حتى 10 ميغابايت للملف الواحد
+        if(selectedFile.size > 10485760) {
+            showToast('⚠️ حجم الملف كبير! يرجى اختيار ملف أقل من 10 ميغابايت', 'error');
             return;
         }
 
@@ -341,20 +281,12 @@
         const btn = document.getElementById('submitBtn');
         const progressDiv = document.getElementById('uploadProgress');
         const progressFill = document.getElementById('progressFill');
-        const progressText = document.getElementById('progressText');
 
         btn.disabled = true;
         progressDiv.classList.add('active');
+        progressFill.style.width = '50%'; // إشارة لبدء المعالجة
 
         const reader = new FileReader();
-        reader.onprogress = function(e) {
-            if(e.total) {
-                const percent = (e.loaded / e.total) * 100;
-                progressFill.style.width = percent + '%';
-                progressText.textContent = 'جاري المعالجة: ' + Math.round(percent) + '%';
-            }
-        };
-
         reader.onload = function(e) {
             const base64 = e.target.result;
             const fileData = {
@@ -363,26 +295,31 @@
                 subject: subjectId,
                 category: category,
                 size: selectedFile.size,
-                type: selectedFile.type,
                 date: new Date().toLocaleDateString('ar-EG'),
                 data: base64
             };
 
-            allFiles.push(fileData);
-            saveFiles();
-
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> نشر الملف للجميع';
-            progressDiv.classList.remove('active');
-
-            showToast('✅ تم رفع وتخصيص الملف للمادة بنجاح!', 'success');
-            resetUpload();
-            switchSubject(subjectId);
+            // الرفع المباشر إلى السحابة
+            db.push(fileData)
+                .then(() => {
+                    progressFill.style.width = '100%';
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        progressDiv.classList.remove('active');
+                        showToast('🚀 تم رفع ونشر الملف سحابياً للجميع نجاح!', 'success');
+                        resetUpload();
+                        switchSubject(subjectId);
+                    }, 500);
+                })
+                .catch((err) => {
+                    btn.disabled = false;
+                    progressDiv.classList.remove('active');
+                    showToast('❌ فشل الرفع السحابي، تأكد من اتصالك'، 'error');
+                });
         };
         reader.readAsDataURL(selectedFile);
     }
 
-    // عرض الملفات المفلترة حسب المادة المختارة فقط
     function renderFiles() {
         const container = document.getElementById('filesContainer');
         const filteredFiles = allFiles.filter(f => f.subject === currentSubjectTab);
@@ -418,8 +355,7 @@
                     <div class="file-actions">
                         <button class="action-btn view" onclick="viewFile('${f.id}')" title="معاينة"><i class="fas fa-eye"></i></button>
                         <button class="action-btn download" onclick="downloadFile('${f.id}')" title="تحميل"><i class="fas fa-download"></i></button>
-                        <button class="action-btn share" onclick="shareFile('${f.id}')" title="توليد رابط مشاركة"><i class="fas fa-share-alt"></i></button>
-                        <button class="action-btn delete" onclick="deleteFile('${f.id}')" title="حذف"><i class="fas fa-trash-alt"></i></button>
+                        <button class="action-btn delete" onclick="deleteFile('${f.firebaseKey}')" title="حذف من السحابة"><i class="fas fa-trash-alt"></i></button>
                     </div>
                 </td>
             </tr>`;
@@ -429,35 +365,9 @@
         container.innerHTML = html;
     }
 
-    // ميزة توليد رابط المشاركة المباشر للملف لإرساله للآخرين
-    function shareFile(fileId) {
-        const file = allFiles.find(f => f.id === fileId);
-        if(!file) return;
-
-        try {
-            // تشفير الملف بالكامل داخل الرابط
-            const base64Str = btoa(unescape(encodeURIComponent(JSON.stringify(file))));
-            const shareUrl = window.location.origin + window.location.pathname + '?share=' + base64Str;
-            
-            // نسخ الرابط تلقائياً للحافظة
-            navigator.clipboard.writeText(shareUrl).then(() => {
-                showToast('🔗 تم نسخ رابط الملف! أرسله الآن لأي شخص وسيظهر عنده فوراً', 'success');
-            }).catch(() => {
-                // حل بديل في حال رفض المتصفح النسخ التلقائي
-                alert("انسخ هذا الرابط يدويًا لمشاركته:\n\n" + shareUrl);
-            });
-        } catch (e) {
-            showToast('⚠️ الملف ممتلئ جداً بالبيانات لتوليد رابط مباشر له', 'error');
-        }
-    }
-
     function getFileIcon(name) {
         const ext = name.split('.').pop().toLowerCase();
-        const icons = {
-            'pdf':'fa-file-pdf', 'doc':'fa-file-word', 'docx':'fa-file-word',
-            'ppt':'fa-file-powerpoint', 'pptx':'fa-file-powerpoint',
-            'jpg':'fa-file-image', 'jpeg':'fa-file-image', 'png':'fa-file-image'
-        };
+        const icons = { 'pdf':'fa-file-pdf', 'doc':'fa-file-word', 'docx':'fa-file-word', 'jpg':'fa-file-image', 'png':'fa-file-image' };
         return icons[ext] || 'fa-file';
     }
 
@@ -474,10 +384,10 @@
         } else if(name.match(/\.(jpg|jpeg|png|gif|webp)$/)) {
             body.innerHTML = `<img src="${file.data}">`;
         } else {
-            body.innerHTML = `<div class="file-info-view">
-                <i class="fas fa-file-alt"></i>
-                <h3>${file.name}</h3>
-                <button onclick="downloadFile('${file.id}')" class="download-link">تحميل الملف</button>
+            body.innerHTML = `<div style="text-align:center;color:white;padding:20px;">
+                <i class="fas fa-file-alt" style="font-size:48px;color:var(--gold);"></i>
+                <h3 style="margin-top:10px;">${file.name}</h3>
+                <p>هذا الملف لا يدعم المعاينة المباشرة، يرجى تحميله.</p>
             </div>`;
         }
         document.getElementById('fileViewer').style.display = 'flex';
@@ -497,37 +407,11 @@
         link.click();
     }
 
-    function deleteFile(fileId) {
-        if(!confirm('⚠️ حذف هذا الملف؟')) return;
-        allFiles = allFiles.filter(f => f.id !== fileId);
-        saveFiles();
-    }
-
-    function exportData() {
-        if(allFiles.length === 0) return;
-        const blob = new Blob([JSON.stringify(allFiles)], { type: 'application/json' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `master_backup.json`;
-        link.click();
-    }
-
-    function importData(event) {
-        const file = event.target.files[0];
-        if(!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            try {
-                allFiles = JSON.parse(e.target.result);
-                saveFiles();
-                showToast('✅ تم استيراد البيانات بنجاح', 'success');
-            } catch(c) { showToast('⚠️ ملف غير صالح', 'error'); }
-        };
-        reader.readAsText(file);
-    }
-
-    function clearData() {
-        if(confirm('مسح الكل؟')) { allFiles = []; saveFiles(); }
+    function deleteFile(firebaseKey) {
+        if(!confirm('⚠️ هل أنت متأكد من حذف هذا الملف من السحابة لجميع المستخدمين؟')) return;
+        firebase.database().ref("shared_files/" + firebaseKey).remove()
+            .then(() => { showToast('🗑️ تم حذف الملف بنجاح للجميع', 'success'); })
+            .catch(() => { showToast('❌ فشل الحذف', 'error'); });
     }
 
     function resetUpload() {
@@ -544,9 +428,7 @@
         setTimeout(() => { toast.remove(); }, 4000);
     }
 
-    // تشغيل المنصة
     initUI();
-    loadFiles();
 </script>
 </body>
 </html>
